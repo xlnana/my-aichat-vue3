@@ -1,5 +1,6 @@
 <template>
   <!-- <Login /> -->
+
   <router-view />
 </template>
 
@@ -16,6 +17,23 @@ export default {
 </script>
 
 <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+li {
+  list-style: none;
+}
+a {
+  color: black;
+}
 
-
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 </style>

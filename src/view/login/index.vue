@@ -1,172 +1,138 @@
 <template>
-  <div class="chat-box">
-    <h1>聊天界面</h1>
+  <div class="login">
+    <div class="login-card">
+      <h1 class="login-title">欢迎来到登录界面！</h1>
 
-    <div class="messages" ref="chatBox">
-      <div v-for="(item, index) in messages" :key="index" :class="['message', item.role]">
-        <div class="bubble">
-          {{ item.content }}
-        </div>
+      <div class="form-item">
+        <input type="text" v-model="loginForm.username" placeholder="请输入用户名/密码/账号" class="custom-input">
       </div>
-    </div>
 
-    <div class="chat">
-      <input v-model="msg" @keyup.enter="addMsg" />
-      <button @click="addMsg" :disabled="loading">添加</button>
+      <div class="form-item">
+        <input type="password" v-model="loginForm.password" placeholder="请输入密码" class="custom-input">
+      </div>
+
+      <div class="button-group">
+        <button class="btn btn-login" @click="goHome">登录</button>
+        <button class="btn btn-reg">注册</button>
+      </div>
+
+      <p class="login-footer">每一天都是新的开始</p>
     </div>
   </div>
-
 </template>
 
-
 <script setup>
-import { ref, nextTick } from 'vue'
-const msg = ref('')
-const chatBox = ref(null)
-const loading = ref(false)
-async function addMsg() {
-  if (!msg.value.trim()) return
-  if (loading.value) return
+import { reactive } from 'vue' // 引入 reactive
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus' // 引入提示框（确保你安装了element-plus）
 
-  loading.value = true
+const router = useRouter()
 
-  const userText = msg.value
+// 1. 定义响应式数据对象，对应两个输入框
+const loginForm = reactive({
+  username: '',
+  password: ''
+})
 
-  messages.value.push({
-    role: 'user',
-    content: userText
-  })
-
-  msg.value = ''
-  scrollToBottom()
-
-  // AI占位
-  messages.value.push({
-    role: 'ai',
-    content: '思考中...'
-  })
-
-  scrollToBottom()
-
-  try {
-    const res = await fetch('http://localhost:3000/chat', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ message: userText })
-    })
-
-    const data = await res.json()
-
-    messages.value[messages.value.length - 1].content = data.reply
-  } 
-  catch (err) {
-    messages.value[messages.value.length - 1].content = '请求失败'
+const goHome = () => {
+  // 2. 核心逻辑：判断账号和密码是否为空
+  if (!loginForm.username.trim() || !loginForm.password.trim()) {
+    alert('账号或密码不能为空！') // 弹出错误提示
+    return // 拦截，不执行下面的跳转
   }
 
-  loading.value = false
-  scrollToBottom()
+  // 3. 判断密码长度（可选）
+  if (loginForm.password.length < 6) {
+    alert('密码至少需要6位！')
+    return
+  }
+
+  // 只有上面都通过了，才会执行跳转
+  router.push('/index')
 }
-
-function scrollToBottom() {
-  nextTick(() => {
-    if (chatBox.value) {
-      chatBox.value.scrollTop = chatBox.value.scrollHeight
-    }
-  })
-}
-
-const messages = ref([
-  { role: 'ai', content: '你好呀，有什么可以帮助你的吗？' },
-  { role: 'user', content: '你好，请问今天天气怎么样？' },
-  { role: 'ai', content: '今天天气很不错' },
-  { role: 'user', content: '适合出行吗' },
-  { role: 'ai', content: '今天天气晴朗，适合出行！' },
-  { role: 'user', content: '太好了，谢谢！' }
-])
-
-
-
 </script>
 
-<style>
-.one {
-  display: flex;
+<style scoped>
+/* 你的原有样式完全不用动 */
+.login {
+  background-image: url('@/assets/img/beijing.jpg');
+  background-size: cover;
+  background-position: center;
   width: 100%;
-  /* height: 810px; */
-  justify-content: space-evenly;
-}
-
-.chat-box {
+  height: 100vh;
   display: flex;
   justify-content: center;
+  align-items: center;
+}
+
+.login-card {
   width: 500px;
-  /* height: 800px; */
-  font-size: 16px;
-  font-weight: bold;
-  text-align: center;
+  height: 300px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  display: flex;
   flex-direction: column;
-  /* flex-direction: column; */
-  background-color: palegoldenrod;
-  box-sizing: border-box;
-  overflow-y: auto;
-  margin: auto;
+  align-items: center;
 }
 
-.chat {
-  display: flex;
+.login-title {
+  margin-bottom: 20px;
+  font-size: 32px;
+  font-weight: 700;
+  color: #4a5568;
+}
+
+.form-item {
   width: 100%;
-  font-size: 14px;
-  height: 30px;
-  flex-wrap: nowrap;
-  gap: 4px;
-  /* flex-direction: column-reverse; */
-  margin-top: auto;
-  align-content: center;
-  overflow-y: auto;
+  margin-bottom: 10px;
 }
 
-.chat input {
-  flex: 1;
-  height: 100%;
-  border: 1px solid paleturquoise;
+.custom-input {
+  width: 100%;
+  height: 50px;
+  padding: 0 20px;
+  border: none;
+  outline: none;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  font-size: 15px;
+  color: #444;
+  box-sizing: border-box;
 }
 
-.chat button {
-  height: 100%;
-  color: peru;
-  border: 1px solid paleturquoise;
-}
-
-.message {
+.button-group {
   display: flex;
-  margin: 6px 0;
+  width: 80%;
+  gap: 15px;
+  margin-top: 1px;
+}
+
+.btn {
   flex: 1;
-  overflow-y: auto;
-
+  height: 48px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.message.user {
-  justify-content: flex-end;
+.btn-login {
+  background: #7ca8cc;
+  color: white;
 }
 
-.message.ai {
-  justify-content: flex-start;
+.btn-reg {
+  background: rgba(255, 255, 255, 0.4);
+  color: #666;
 }
 
-.bubble {
-  padding: 10px;
-  border-radius: 10px;
-  max-width: 60%;
-}
-
-.user .bubble {
-  background: #409eff;
-  color: #fff;
-}
-
-.ai .bubble {
-  background: #eee;
+.login-footer {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #718096;
 }
 </style>
